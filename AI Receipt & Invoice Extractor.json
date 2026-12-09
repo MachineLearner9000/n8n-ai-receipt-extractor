@@ -1,0 +1,277 @@
+{
+  "name": "AI Receipt & Invoice Extractor",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -320,
+        -32
+      ],
+      "id": "d939abed-0770-446f-ae4d-5e5149b1e170",
+      "name": "Telegram Trigger",
+      "webhookId": "9ea412f0-b577-4a0d-9f63-e786376ada4a",
+      "credentials": {
+        "telegramApi": {
+          "id": "TJQVUBFRXIE8MHiL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"qwen/qwen3.8-27b\",\n  \"response_format\": { \"type\": \"json_object\" },\n  \"temperature\": 0.1,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Extract receipt or invoice details from this image. Return ONLY valid JSON with these exact keys: vendor_name, invoice_date (YYYY-MM-DD), pan_or_tax_id, category (Food, Travel, Office Supplies, Medical, Utilities, Other), total_amount (number only, no currency symbols), currency (e.g. NPR, USD), summary (1 short line). Use \\\"N/A\\\" if a text field is missing and 0 if amount is missing.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"{{ $json.imageUrl }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        128,
+        -32
+      ],
+      "id": "0fc33bde-302e-44eb-bc4e-f87bb0a18aca",
+      "name": "HTTP Request",
+      "credentials": {
+        "groqApi": {
+          "id": "CNa5VtWnoBhuxrwx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1J0i07rEBUMYIxmnY0rRjEN2hv6eMUSfh2zpCfbGnDpc",
+          "mode": "list",
+          "cachedResultName": "AI_Expense_Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J0i07rEBUMYIxmnY0rRjEN2hv6eMUSfh2zpCfbGnDpc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J0i07rEBUMYIxmnY0rRjEN2hv6eMUSfh2zpCfbGnDpc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.setZone('Asia/Kathmandu').toISO() }}",
+            "Vendor_Name": "={{ JSON.parse($json.choices[0].message.content).vendor_name }}",
+            "Invoice_Date": "={{ JSON.parse($json.choices[0].message.content).invoice_date }}",
+            "PAN_or_Tax_ID": "={{ JSON.parse($json.choices[0].message.content).pan_or_tax_id }}",
+            "Category": "={{ JSON.parse($json.choices[0].message.content).category }}",
+            "Total_Amount": "={{ JSON.parse($json.choices[0].message.content).total_amount }}",
+            "Currency": "={{ JSON.parse($json.choices[0].message.content).currency }}",
+            "Summary": "={{ JSON.parse($json.choices[0].message.content).summary }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vendor_Name",
+              "displayName": "Vendor_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice_Date",
+              "displayName": "Invoice_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PAN_or_Tax_ID",
+              "displayName": "PAN_or_Tax_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total_Amount",
+              "displayName": "Total_Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        -32
+      ],
+      "id": "31144c43-ad8c-4360-b123-780d26a8404b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ebcpBvzut4OQ59hy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Code').item.json.chatId }}",
+        "text": "=Expense Logged to Sheet!•Vendor: {{ $json.Vendor_Name }} • Amount: {{ $json.Currency }} {{ $json.Total_Amount }} • Category: {{ $json.Category }} • Date: {{ $json.Invoice_Date }} • PAN/Tax ID: {{ $json.PAN_or_Tax_ID }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "8664b864-5b85-4320-a7d8-9678d984b5b6",
+      "name": "Send a text message",
+      "webhookId": "e042a409-4328-4b94-b1b0-db98ef342752",
+      "credentials": {
+        "telegramApi": {
+          "id": "TJQVUBFRXIE8MHiL",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst binaryKey = Object.keys(item.binary || {})[0];\n\nif (!binaryKey) {\n  throw new Error(\"Please send a photo of a receipt or invoice!\");\n}\n\nconst binaryData = await this.helpers.getBinaryDataBuffer(0, binaryKey);\nconst mimeType = item.binary[binaryKey].mimeType || \"image/jpeg\";\nconst base64Image = `data:${mimeType};base64,${binaryData.toString(\"base64\")}`;\n\nreturn [{\n  json: {\n    chatId: item.json.message.chat.id,\n    imageUrl: base64Image\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        -32
+      ],
+      "id": "be745e95-7dbb-4572-ad14-cc70cc65949f",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cbc59ac8-a111-44c1-b7d6-5acb0f4adb99",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4f93df9fbb4a53d099f1482170fcd91e33c464b2bb5c08f53146b305f1abc337"
+  },
+  "nodeGroups": [],
+  "id": "5Jhyk4Lbrz23Idmm",
+  "tags": []
+}
